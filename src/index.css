@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-page: #fafafa;
+    --surface-elevated: rgba(255, 255, 255, 0.72);
+    --surface-subtle: rgba(255, 255, 255, 0.48);
+    --border-glass: rgba(9, 9, 11, 0.08);
+    --border-specular: rgba(255, 255, 255, 0.85);
+    --shadow-glass: 0 12px 40px -12px rgba(9, 9, 11, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --shadow-glass-hover: 0 22px 54px -14px rgba(9, 9, 11, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    color-scheme: light;
+  }
+
+  .dark {
+    --surface-page: #050507;
+    --surface-elevated: rgba(18, 18, 22, 0.68);
+    --surface-subtle: rgba(24, 24, 28, 0.44);
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --border-specular: rgba(255, 255, 255, 0.16);
+    --shadow-glass: 0 16px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --shadow-glass-hover: 0 26px 64px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Apple-inspired Liquid Glass primitives */
+.liquid-glass {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+.liquid-glass-subtle {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-glass);
+  box-shadow: inset 0 1px 0 var(--border-specular);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.liquid-glass-interactive {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.liquid-glass-interactive:hover {
+  box-shadow: var(--shadow-glass-hover);
+}
+
+/* Subtle monochrome atmospheric field */
+.ambient-field {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(9, 9, 11, 0.055), transparent 70%),
+    radial-gradient(circle at 85% 22%, rgba(9, 9, 11, 0.03), transparent 45%);
+}
+
+.dark .ambient-field {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(255, 255, 255, 0.075), transparent 70%),
+    radial-gradient(circle at 85% 22%, rgba(255, 255, 255, 0.035), transparent 45%);
+}
+
+/* Subtle architectural grid background */
+.micro-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.03) 1px, transparent 1px);
+}
+
+.dark .micro-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* Custom cursor active only on fine pointers when body class is applied */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

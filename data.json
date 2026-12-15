@@ -1,0 +1,287 @@
+{
+  "name": "Vikas Choudhary",
+  "initials": "VC",
+  "heroSub": "I build premium, high-converting websites & apps that just feel right.",
+  "typePhrases": [
+    "I design & build premium websites.",
+    "I turn crazy ideas into real products.",
+    "I write code that performs."
+  ],
+  "chips": [
+    "Frontend",
+    "Backend",
+    "UI Design",
+    "Android",
+    "Automation"
+  ],
+  "orbBadges": [
+    "3+ Yrs",
+    "Design",
+    "Code"
+  ],
+  "floatStats": [
+    {
+      "v": "50+",
+      "k": "Projects"
+    },
+    {
+      "v": "97%",
+      "k": "Happiness"
+    },
+    {
+      "v": "24/7",
+      "k": "Curiosity"
+    }
+  ],
+  "marquee": [
+    "Web Development",
+    "UI / UX Design",
+    "Android Apps",
+    "Automation",
+    "Clean Code"
+  ],
+  "about": {
+    "intro": "a developer who loves building things people enjoy using. I obsess over the small details that make a product feel premium: smooth motion, clear design and fast load times.",
+    "more": "Every project is a chance to make something memorable. I keep it simple, iterate fast and always ship quality.",
+    "drive": "I believe great products come from design + code + care. My goal is to build experiences that feel effortless and perform flawlessly.",
+    "stats": [
+      {
+        "v": "50+",
+        "k": "Projects Built"
+      },
+      {
+        "v": "97%",
+        "k": "Client Happiness"
+      },
+      {
+        "v": "24/7",
+        "k": "Curiosity"
+      }
+    ],
+    "quote": "Design is not just what it looks like â€” it's how it works.",
+    "quoteBy": "Steve Jobs",
+    "promise": "Fast pages. Clear UX. No clutter.",
+    "promiseBy": "That's my promise on every project."
+  },
+  "services": [
+    {
+      "ic": "UI",
+      "title": "UI / UX Design",
+      "desc": "Pixel-perfect interfaces with a clear visual hierarchy and smooth, delightful motion."
+    },
+    {
+      "ic": "WEB",
+      "title": "Web Development",
+      "desc": "Fast, responsive and scalable websites â€” from landing pages to full web apps."
+    },
+    {
+      "ic": "MOB",
+      "title": "Android Apps",
+      "desc": "Native-quality Android apps with smooth performance and clean architecture."
+    },
+    {
+      "ic": "LND",
+      "title": "Landing Pages",
+      "desc": "Conversion-focused landing pages that tell your story and turn visitors into customers."
+    },
+    {
+      "ic": "APP",
+      "title": "Web Apps",
+      "desc": "Interactive dashboards and tools with real-time data and rock-solid APIs."
+    },
+    {
+      "ic": "OPT",
+      "title": "Speed Optimization",
+      "desc": "Audit, fix and supercharge your site's performance and Core Web Vitals."
+    }
+  ],
+  "skills": [
+    {
+      "name": "HTML / CSS / JS",
+      "pct": 95
+    },
+    {
+      "name": "React & Next.js",
+      "pct": 88
+    },
+    {
+      "name": "Node.js / APIs",
+      "pct": 84
+    },
+    {
+      "name": "UI / UX Design",
+      "pct": 80
+    },
+    {
+      "name": "Android / Java",
+      "pct": 72
+    },
+    {
+      "name": "Automation",
+      "pct": 68
+    }
+  ],
+  "tools": [
+    {
+      "ti": "V",
+      "name": "VS Code"
+    },
+    {
+      "ti": "N",
+      "name": "Node.js"
+    },
+    {
+      "ti": "Py",
+      "name": "Python"
+    },
+    {
+      "ti": "F",
+      "name": "Figma"
+    },
+    {
+      "ti": "A",
+      "name": "Android Studio"
+    },
+    {
+      "ti": "G",
+      "name": "Git"
+    },
+    {
+      "ti": "T",
+      "name": "Tailwind"
+    },
+    {
+      "ti": "D",
+      "name": "Docker"
+    }
+  ],
+  "projects": [
+    {
+      "letter": "G",
+      "c1": "#00d4ff",
+      "c2": "#7c5cff",
+      "title": "Vibe Check",
+      "desc": "A social web app to share daily moods with friends in real time.",
+      "tags": [
+        "React",
+        "Node",
+        "WebSockets"
+      ],
+      "year": "2026",
+      "type": "Web App",
+      "icon": "web",
+      "iconUrl": ""
+    },
+    {
+      "letter": "M",
+      "c1": "#ff5c8a",
+      "c2": "#ffb86c",
+      "title": "Moneypal",
+      "desc": "Expense tracker with smart insights and weekly reports.",
+      "tags": [
+        "Next.js",
+        "Supabase"
+      ],
+      "year": "2025",
+      "type": "Web App",
+      "icon": "cart",
+      "iconUrl": ""
+    },
+    {
+      "letter": "D",
+      "c1": "#7c5cff",
+      "c2": "#00d4ff",
+      "title": "Design Studio",
+      "desc": "Agency landing page built for conversion with premium animations.",
+      "tags": [
+        "HTML",
+        "CSS",
+        "GSAP"
+      ],
+      "year": "2025",
+      "type": "Landing Page",
+      "icon": "design",
+      "iconUrl": ""
+    },
+    {
+      "letter": "S",
+      "c1": "#22c55e",
+      "c2": "#00d4ff",
+      "title": "ShopSmart",
+      "desc": "Full e-commerce storefront with cart, auth and admin dashboard.",
+      "tags": [
+        "React",
+        "Node",
+        "Mongo"
+      ],
+      "year": "2024",
+      "type": "E-commerce",
+      "icon": "mobile",
+      "iconUrl": ""
+    }
+  ],
+  "timeline": [
+    {
+      "yr": "2024",
+      "title": "Freelance Developer",
+      "role": "Web & Mobile",
+      "desc": "Shipping client projects end-to-end â€” from first wireframe to final deploy."
+    },
+    {
+      "yr": "2023",
+      "title": "First SaaS Dashboard",
+      "role": "Full-stack",
+      "desc": "Built a real-time analytics dashboard used by 4k+ businesses daily."
+    },
+    {
+      "yr": "2022",
+      "title": "Started Coding",
+      "role": "Self-taught",
+      "desc": "Fell in love with clean code and design. Never stopped building since."
+    }
+  ],
+  "testimonials": [
+    {
+      "t": "Vikas turned our idea into a stunning site in days. Super fast, super clean â€” would recommend 10/10!",
+      "n": "Rahul Agarwal",
+      "r": "Startup Founder",
+      "av": "RA"
+    },
+    {
+      "t": "Incredible eye for design. The animations and polish he added made our product feel world-class.",
+      "n": "Priya Sharma hhh",
+      "r": "Product Manager",
+      "av": "PS"
+    },
+    {
+      "t": "Fast, reliable and creative. He doesn't just write code â€” he solves problems beautifully.",
+      "n": "Aman Verma",
+      "r": "Web Agency Owner",
+      "av": "AV"
+    }
+  ],
+  "contact": {
+    "email": "vikas.choudhary.dev@gmail.com",
+    "phone": "+91 98765 43210",
+    "location": "India",
+    "instagram": "@vikas__choudhary___432",
+    "socials": [
+      {
+        "name": "GitHub",
+        "url": "https://github.com"
+      },
+      {
+        "name": "Instagram",
+        "url": "https://instagram.com"
+      },
+      {
+        "name": "LinkedIn",
+        "url": "https://linkedin.com"
+      },
+      {
+        "name": "X",
+        "url": "https://x.com"
+      }
+    ]
+  }
+}

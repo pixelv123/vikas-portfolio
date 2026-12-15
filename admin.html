@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Admin Panel</title>
+<style>
+  :root {
+    --bg: #070b14; --panel: #0d1524; --panel2: #111c30; --line: #1c2a44;
+    --txt: #e6edf7; --muted: #8ca0bd; --accent: #00d4ff; --accent2: #7c5cff;
+    --ok: #22c55e; --danger: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--txt); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 80px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(135deg, rgba(0,212,255,.08), rgba(124,92,255,.06));
+    margin-bottom: 22px; position: sticky; top: 10px; z-index: 20; backdrop-filter: blur(8px);
+    background: rgba(13,21,36,.9);
+  }
+  header h1 { font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101a; font-weight: 800; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; position: sticky; top: 78px; z-index: 10; background: var(--bg); padding: 8px 0; }
+  .tab { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--muted); cursor: pointer; font-size: 13px; transition: .2s; }
+  .tab:hover { border-color: var(--accent); color: var(--txt); }
+  .tab.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101a; border-color: transparent; font-weight: 600; }
+
+  section.pane { display: none; }
+  section.pane.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .card h2 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+  .field input[type=text], .field input[type=number], .field input[type=url], .field textarea, .field select {
+    width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+    border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; transition: .2s; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+  .field textarea { min-height: 74px; resize: vertical; }
+
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+  .item { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .item-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .item-head .idx { color: var(--accent); font-weight: 700; font-size: 12px; }
+  .item-head .del { background: rgba(239,68,68,.12); color: var(--danger); border: 1px solid rgba(239,68,68,.3);
+    border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  .item-head .del:hover { background: rgba(239,68,68,.25); }
+
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .2s; }
+  .btn-add { background: rgba(0,212,255,.12); color: var(--accent); border: 1px solid rgba(0,212,255,.35); margin-top: 4px; }
+  .btn-add:hover { background: rgba(0,212,255,.22); }
+  .btn-save { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #04101a; }
+  .btn-save:hover { filter: brightness(1.1); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--txt); }
+
+  #saveBtn { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 50;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5); padding: 12px 34px; font-size: 15px; }
+  .loading { display: flex; justify-content: center; padding: 60px 0; color: var(--muted); gap: 10px; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast { position: fixed; top: 20px; right: 20px; z-index: 100; background: rgba(34,197,94,.15);
+    border: 1px solid rgba(34,197,94,.4); color: var(--ok); padding: 12px 18px; border-radius: 10px;
+    font-size: 13px; opacity: 0; transform: translateY(-8px); transition: .25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.err { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.4); color: var(--danger); }
+
+  .url-row { display: flex; gap: 8px; } .url-row input:first-child { flex: 1.4; } .url-row input:last-child { flex: 2; }
+  .mini { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="logo">P</span> Portfolio Admin Panel</h1><div class="header-actions">
+      <a href="/" class="btn btn-ghost">View Site</a>
+      <span class="hint" id="statusHint">loading...</span>
+    </div>
+  </header>
+</div>
+
+<div class="loading" id="loader"><div class="spinner"></div>Loading content...</div>
+
+<div class="wrap" id="app" style="display:none">
+  <nav class="tabs" id="tabs"></nav>
+
+  <div style="display:block">
+    <section class="pane" data-pane="profile">
+      <div class="card">
+        <h2>Profile <small>Name, initials, hero text</small></h2>
+        <div class="row">
+          <div class="field"><label>Full Name</label><input type="text" id-set="name"></div>
+          <div class="field"><label>Initials (avatar)</label><input type="text" id-set="initials"></div>
+        </div>
+        <div class="field"><label>Hero Subtitle</label><input type="text" id-set="heroSub"></div>
+      </div>
+      <div class="card">
+        <h2>Typewriter Phrases <small>rotating hero phrases</small></h2>
+        <div class="row" id="list-typePhrases"></div>
+        <button class="btn btn-add" data-add="typePhrases">+ Add phrase</button>
+      </div>
+      <div class="card">
+        <h2>Hero Chips <small>badges under subtitle</small></h2>
+        <div class="row" id="list-chips"></div>
+        <button class="btn btn-add" data-add="chips">+ Add chip</button>
+      </div>
+      <div class="card">
+        <h2>Orb Badges <small>3 floating rings around avatar</small></h2>
+        <div class="row" id="list-orbBadges"></div>
+        <button class="btn btn-add" data-add="orbBadges">+ Add badge</button>
+      </div>
+      <div class="card">
+        <h2>Floating Stats <small>small stat pills on the avatar blob</small></h2>
+        <div class="row" id="list-floatStats"></div>
+        <button class="btn btn-add" data-add="floatStats">+ Add stat</button>
+      </div>
+      <div class="card">
+        <h2>Marquee Text <small>scrolling strip</small></h2>
+        <div class="row" id="list-marquee"></div>
+        <button class="btn btn-add" data-add="marquee">+ Add text</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="about">
+      <div class="card">
+        <h2>About <small>intro paragraphs</small></h2>
+        <div class="field"><label>Intro (continuation of "Hey, I'm {name}")</label><textarea id-set="about.intro"></textarea></div>
+        <div class="field"><label>Second paragraph</label><textarea id-set="about.more"></textarea></div>
+        <div class="field"><label>Drive paragraph</label><textarea id-set="about.drive"></textarea></div>
+      </div>
+      <div class="card">
+        <h2>About Stats <small>3 counters (Projects, Happiness, etc.)</small></h2>
+        <div class="row" id="list-about.stats"></div>
+        <button class="btn btn-add" data-add="about.stats">+ Add stat</button>
+      </div>
+      <div class="card">
+        <h2>Quotes <small>two mini quote cards</small></h2>
+        <div class="field"><label>Quote text</label><textarea id-set="about.quote"></textarea></div>
+        <div class="field"><label>Quote by</label><input type="text" id-set="about.quoteBy"></div>
+        <div class="field"><label>Promise text</label><textarea id-set="about.promise"></textarea></div>
+        <div class="field"><label>Promise by</label><input type="text" id-set="about.promiseBy"></div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="services">
+      <div class="card">
+        <h2>Services <small>what you offer</small></h2>
+        <div class="row" id="list-services"></div>
+        <button class="btn btn-add" data-add="services">+ Add service</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="skills">
+      <div class="card">
+        <h2>Skills <small>skill name + percentage</small></h2>
+        <div class="row" id="list-skills"></div>
+        <button class="btn btn-add" data-add="skills">+ Add skill</button>
+      </div>
+      <div class="card">
+        <h2>Tools <small>tool icons + name</small></h2>
+        <div class="row" id="list-tools"></div>
+        <button class="btn btn-add" data-add="tools">+ Add tool</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="projects">
+      <div class="card">
+        <h2>Projects <small>portfolio cards</small></h2>
+        <div class="row" id="list-projects"></div>
+        <button class="btn btn-add" data-add="projects">+ Add project</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="timeline">
+      <div class="card">
+        <h2>Experience Timeline <small>jobs / education</small></h2>
+        <div class="row" id="list-timeline"></div>
+        <button class="btn btn-add" data-add="timeline">+ Add entry</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="testimonials">
+      <div class="card">
+        <h2>Testimonials <small>client reviews carousel</small></h2>
+        <div class="row" id="list-testimonials"></div>
+        <button class="btn btn-add" data-add="testimonials">+ Add review</button>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="contact">
+      <div class="card">
+        <h2>Contact <small>contact card values</small></h2>
+        <div class="field"><label>Email</label><input type="text" id-set="contact.email"></div>
+        <div class="field"><label>Phone</label><input type="text" id-set="contact.phone"></div>
+        <div class="field"><label>Location</label><input type="text" id-set="contact.location"></div>
+        <div class="field"><label>Instagram handle</label><input type="text" id-set="contact.instagram"></div>
+      </div>
+      <div class="card">
+        <h2>Social Links <small>footer socials</small></h2>
+        <div class="row" id="list-contact.socials"></div>
+        <button class="btn btn-add" data-add="contact.socials">+ Add social</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<button class="btn btn-save" id="saveBtn">Save Changes</button>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+  var DATA = null;
+
+  // ---- loader ----
+  fetch('/api/data').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) { DATA = d; boot(); })
+    .catch(function () { document.body.innerHTML = '<div class="wrap"><div class="card">Cannot reach /api/data. Is the Node server (server.js) running on port 8123?</div></div>'; });
+
+  function boot() {
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    buildTabs();
+    buildAll();
+    bindAdd();
+    document.getElementById('statusHint').textContent = 'data.json live';
+    document.getElementById('saveBtn').addEventListener('click', save);
+  }
+
+  function buildTabs() {
+    var tabs = [['profile','Profile'], ['about','About'], ['services','Services'],
+      ['skills','Skills & Tools'], ['projects','Projects'], ['timeline','Timeline'],
+      ['testimonials','Testimonials'], ['contact','Contact']];
+    var t = document.getElementById('tabs');
+    tabs.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.className = 'tab' + (i === 0 ? ' on' : '');
+      b.textContent = p[1];
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        document.querySelectorAll('.pane').forEach(function (x) { x.classList.remove('on'); });
+        document.querySelector('.pane[data-pane="' + p[0] + '"]').classList.add('on');
+      });
+      t.appendChild(b);
+    });
+  }
+
+  // ---- generic list renderers ----
+  var FIELDS = {
+    typePhrases: { s: true },
+    chips: { s: true },
+    marquee: { s: true },
+    orbBadges: { s: true },
+    floatStats: { v: ['v', 'k'] },
+    'about.stats': { v: ['v', 'k'] },
+    services: { v: ['ic', 'title', 'desc'] },
+    skills: { v: ['name', 'pct'] },
+    tools: { v: ['ti', 'name'] },
+    projects: { v: ['iconUrl', 'icon', 'title', 'desc', 'tags', 'year', 'type', 'c1', 'c2'] },
+    timeline: { v: ['yr', 'title', 'role', 'desc'] },
+    testimonials: { v: ['n', 'r', 't', 'av'] },
+    'contact.socials': { v: ['name', 'url'] }
+  };
+  var SHORT = { text: 'Value', v: 'Value', k: 'Label', ic: 'Icon', ti: 'Icon',
+    iconUrl: 'Icon Image URL (we can use icon instead of preset)', icon: 'Preset Icon (if no URL)',
+    c1: 'Color 1 (hex)', c2: 'Color 2 (hex)', pct: 'Percent (0-100)', tags: 'Tags (comma sep)', yr: 'Year' };
+
+  function getList(key) {
+    var parts = key.split('.');
+    var o = DATA;
+    parts.forEach(function (p) { o = o[p]; });
+    return o || [];
+  }
+  function setList(key, arr) {
+    var parts = key.split('.');
+    var o = DATA;
+    for (var i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+    o[parts[parts.length - 1]] = arr;
+  }
+
+  function itemTemplate(key, it, idx) {
+    if (FIELDS[key].s) {
+      return '<div class="item"><div class="item-head"><span class="idx">#' + (idx + 1) + '</span>' +
+        '<button class="del" data-del="' + key + '" data-i="' + idx + '">Remove</button></div>' +
+        '<div class="field"><label>Value</label><input type="text" data-k="*" value="' + esc(it === undefined ? '' : it) + '"></div></div>';
+    }
+    var f = FIELDS[key].v;
+    var html = '<div class="item"><div class="item-head"><span class="idx">#' + (idx + 1) + '</span>' +
+      '<button class="del" data-del="' + key + '" data-i="' + idx + '">Remove</button></div>';
+    f.forEach(function (field) {
+      var label = SHORT[field] || (field.charAt(0).toUpperCase() + field.slice(1));
+      var v = it[field] !== undefined ? it[field] : '';
+      html += '<div class="field"><label>' + label + '</label>';
+      if (field === 'desc' || field === 't') {
+        html += '<textarea data-k="' + field + '">' + esc(v) + '</textarea>';
+      } else if (field === 'tags') {
+        html += '<input type="text" data-k="tags" value="' + esc((v || []).join(', ')) + '">';
+      } else if (field === 'icon') {
+        var ICONS = ['web', 'app', 'code', 'mobile', 'cart', 'design', 'rocket', 'cloud', 'ai', 'game', 'chat', 'bolt'];
+        html += '<select data-k="icon">' + ICONS.map(function (ic) {
+          return '<option value="' + ic + '"' + (v === ic ? ' selected' : '') + '>' + ic.charAt(0).toUpperCase() + ic.slice(1) + '</option>';
+        }).join('') + '</select>';
+      } else {
+        html += '<input type="' + (field === 'pct' ? 'number' : 'text') + '" data-k="' + field + '" value="' + esc(v) + '">';
+      }
+      html += '</div>';
+    });
+    return html + '</div>';
+  }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+  function buildAll() {
+    Object.keys(FIELDS).forEach(function (key) {
+      var wrap = document.getElementById('list-' + key);
+      if (!wrap) return;
+      wrap.innerHTML = getList(key).map(function (it, idx) { return itemTemplate(key, it, idx); }).join('');
+      bindDel(wrap, key);
+      bindEdit(wrap, key);
+    });
+
+    // scalar (id-set) fields
+    document.querySelectorAll('[id-set]').forEach(function (el) {
+      el.value = getVal(el.getAttribute('id-set'));
+      el.addEventListener('input', function () { setVal(el.getAttribute('id-set'), el.value); });
+    });
+  }
+
+  function getVal(path) { var o = DATA; path.split('.').forEach(function (p) { o = o[p]; }); return o === undefined ? '' : o; }
+  function setVal(path, v) { var p = path.split('.'); var o = DATA; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+
+  // add buttons
+  function bindAdd() {
+    document.querySelectorAll('[data-add]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-add');
+        var arr = getList(key);
+        if (FIELDS[key].s) {
+          arr.push('');
+          setList(key, arr);
+          var w2 = document.getElementById('list-' + key);
+          w2.insertAdjacentHTML('beforeend', itemTemplate(key, '', arr.length - 1));
+          bindDel(w2, key); bindEdit(w2, key);
+          return;
+        }
+        var fresh = {};
+        var it = FIELDS[key].v;
+        var obj = JSON.parse(JSON.stringify(fresh));
+        if (key === 'skills') obj.pct = 80;
+        if (key === 'projects') { obj.c1 = '#00d4ff'; obj.c2 = '#7c5cff'; obj.icon = 'web'; obj.iconUrl = ''; obj.tags = []; obj.year = '2026'; }
+        arr.push(obj);
+        setList(key, arr);
+        var wrap = document.getElementById('list-' + key);
+        wrap.insertAdjacentHTML('beforeend', itemTemplate(key, obj, arr.length - 1));
+        bindDel(wrap, key); bindEdit(wrap, key);
+      });
+    });
+  }
+
+  function bindDel(wrap, key) {
+    wrap.querySelectorAll('.del').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var arr = getList(key);
+        arr.splice(parseInt(btn.getAttribute('data-i'), 10), 1);
+        setList(key, arr);
+        var w = document.getElementById('list-' + key);
+        w.innerHTML = arr.map(function (it, idx) { return itemTemplate(key, it, idx); }).join('');
+        bindDel(w, key); bindEdit(w, key);
+      });
+    });
+  }
+
+  function bindEdit(wrap, key) {
+    function onEdit(el) {
+        var arr = getList(key);
+        var k = el.getAttribute('data-k');
+        var v = el.value;
+        if (FIELDS[key].s) {
+          var i2 = parseInt(el.closest('.item').querySelector('.idx').textContent.replace('#', ''), 10) - 1;
+          arr[i2] = v;
+          setList(key, arr);
+          return;
+        }
+        var item = el.closest('.item');
+        var idx = parseInt(item.querySelector('.idx').textContent.replace('#', ''), 10) - 1;
+        if (k === 'pct') v = parseInt(v, 10) || 0;
+        if (k === 'tags') v = v.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        arr[idx][k] = v;
+        setList(key, arr);
+      }
+    wrap.querySelectorAll('[data-k]').forEach(function (el) {
+      var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(ev, function () { onEdit(el); });
+    });
+  }
+
+  // ---- save ----
+  function save() {
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = true; btn.textContent = 'Saving...';
+    fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(DATA) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        toast(j.ok ? 'Saved at ' + new Date(j.saved).toLocaleTimeString() : 'Error: ' + (j.error || 'unknown'), !j.ok);
+      })
+      .catch(function () { toast('Save failed - server not reachable?', true); })
+      .finally(function () { btn.disabled = false; btn.textContent = 'Save Changes'; });
+  }
+
+  var tTimer;
+  function toast(msg, err) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+  }
+</script>
+</body>
+</html>
