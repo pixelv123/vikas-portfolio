@@ -71,9 +71,9 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
   },
   {
     id: 'instagram-crewup',
-    label: 'Instagram (CREWUP)',
+    label: 'Instagram (BUSINESS)',
     placeholderHandle: 'Add CREWUP Instagram URL in src/data/profile.ts',
     url: 'https://www.instagram.com/crewup_official1?lqvp=OGxodjVqeDFtcDEw',
-    displayValue: '@crewup_official1',
+    displayValue: 'Instagram For Business',
   },
 ];
