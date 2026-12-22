@@ -1,7 +1,16 @@
+import { useRef } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { JOURNEY_MILESTONES } from '../../data/journey';
 import { LiquidGlassCard } from '../ui/LiquidGlassCard';
 
 export function JourneySection() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start 75%', 'end 55%'],
+  });
+  const lineScale = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
+
   return (
     <section id="journey" aria-labelledby="journey-heading" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -20,23 +29,33 @@ export function JourneySection() {
           </p>
         </div>
 
-        <div className="relative pl-6 sm:pl-10">
+        <div ref={trackRef} className="relative pl-6 sm:pl-10">
           {/* Hairline vertical track */}
           <div
             aria-hidden="true"
             className="absolute bottom-4 left-2.5 top-4 w-px bg-gradient-to-b from-zinc-900/30 via-zinc-900/15 to-transparent dark:from-white/30 dark:via-white/15 sm:left-4"
+          />
+          {/* Progress line that draws itself as you scroll */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: lineScale }}
+            className="absolute bottom-4 left-2.5 top-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-zinc-950 via-zinc-600 to-zinc-400 dark:from-white dark:via-zinc-300 dark:to-zinc-500 sm:left-4"
           />
 
           <div className="space-y-5">
             {JOURNEY_MILESTONES.map((item, idx) => (
               <div key={item.step} className="relative">
                 {/* Node dot */}
-                <span
+                <motion.span
                   aria-hidden="true"
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: [0, 1.5, 1] }}
+                  viewport={{ once: true, amount: 0.6 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute -left-[1.3rem] top-7 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-zinc-900/30 bg-[#fafafa] dark:border-white/40 dark:bg-[#050507] sm:-left-[2.05rem]"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-zinc-950 dark:bg-white" />
-                </span>
+                </motion.span>
 
                 <LiquidGlassCard delay={idx * 0.06} interactive className="p-5 sm:p-6">
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">

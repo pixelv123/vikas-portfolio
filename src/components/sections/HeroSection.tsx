@@ -1,26 +1,54 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import type { MouseEvent } from 'react';
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, GraduationCap, MapPin, Sparkles, User } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { useRouter } from '../../context/RouterContext';
 
 export function HeroSection() {
   const { navigateToSection } = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Scroll parallax: text, portrait and blobs drift at different speeds.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 36]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const blobY = useTransform(scrollYProgress, [0, 1], [0, -48]);
+
+  // 3D tilt on the portrait card, following the mouse.
+  const tiltX = useSpring(useMotionValue(0), { stiffness: 180, damping: 20 });
+  const tiltY = useSpring(useMotionValue(0), { stiffness: 180, damping: 20 });
+  function handleTilt(e: MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltY.set(px * 10);
+    tiltX.set(py * -10);
+  }
+  function resetTilt() {
+    tiltX.set(0);
+    tiltY.set(0);
+  }
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-labelledby="hero-heading"
       className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
       {/* Drifting ambient blobs */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <motion.div style={{ y: blobY }} aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="animate-blob absolute -top-24 right-[8%] h-72 w-72 rounded-full bg-zinc-900/[0.07] blur-3xl dark:bg-white/[0.09]" />
         <div className="animate-blob-late absolute bottom-[-6rem] left-[4%] h-80 w-80 rounded-full bg-zinc-900/[0.05] blur-3xl dark:bg-white/[0.06]" />
-      </div>
+      </motion.div>
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Narrative */}
-          <div className="lg:col-span-7">
+          <motion.div style={{ y: textY }} className="lg:col-span-7">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -122,15 +150,20 @@ export function HeroSection() {
                 <span>Let&apos;s Connect</span>
               </motion.button>
             </motion.div>
-          </div>
+          </motion.div>
 
           {/* Right Portrait & Identity Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            style={{ y: portraitY, rotateX: tiltX, rotateY: tiltY, transformPerspective: 900 }}
+            onMouseMove={handleTilt}
+            onMouseLeave={resetTilt}
             className="lg:col-span-5"
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
             <div className="liquid-glass shine animate-float-slow group relative overflow-hidden rounded-[2rem] p-4 sm:p-5">
               {/* Profile Portrait Frame */}
               <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-[1.45rem] border border-zinc-900/10 bg-zinc-100/80 dark:border-white/10 dark:bg-white/[0.04]">
@@ -182,6 +215,7 @@ export function HeroSection() {
                 </div>
               </div>
             </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>
