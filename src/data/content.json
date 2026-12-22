@@ -1,0 +1,311 @@
+{
+  "profile": {
+    "name": "Vikas Choudhary",
+    "initials": "VC",
+    "profession": "Student Developer & Aspiring Tech Entrepreneur",
+    "education": "BCA in Artificial Intelligence & Data Science",
+    "university": "Vivekananda Global University (VGU), Jaipur, Rajasthan, India",
+    "department": "Department of Computer Science and Applications (CSA)",
+    "location": "Jaipur, India",
+    "availabilityBadge": "Exploring & building · Open to product collaborations",
+    "heroHeading": "Building Digital Experiences That Matter.",
+    "heroSubheading": "I'm Vikas Choudhary — a student developer exploring Android, Web, AI and innovative digital products.",
+    "heroIntro": "Focused on crafting thoughtful Android applications, modern web interfaces, and AI-driven product concepts from Jaipur.",
+    "positioningQuote": "I don't just learn technology. I use it to build products, solve problems, and turn ideas into reality.",
+    "interests": [
+      "Android Development",
+      "Web Development",
+      "Artificial Intelligence",
+      "UI/UX Design",
+      "Software Development",
+      "Entrepreneurship"
+    ],
+    "profileImageUrl": "/images/profile.jpg",
+    "profileImageAlt": "Vikas Choudhary — Student Developer & Aspiring Tech Entrepreneur",
+    "aboutParagraphs": [
+      "My curiosity in technology started with wondering how everyday apps and websites actually work behind the screen. Over time, that curiosity grew into writing code, designing interfaces, and turning rough ideas into functional prototypes.",
+      "Currently pursuing a BCA in Artificial Intelligence & Data Science within the Department of Computer Science and Applications (CSA) at Vivekananda Global University (VGU), Jaipur, I spend my time bridging classroom fundamentals with hands-on software creation.",
+      "I enjoy building across Android and the web — from crafting declarative Jetpack Compose screens to designing clean, responsive web experiences. Alongside core engineering, I actively experiment with AI-assisted workflows and emerging technologies to see how intelligent software can simplify real everyday workflows.",
+      "My long-term goal goes beyond writing code for assignments: I aspire to build independent, purposeful digital products that solve practical problems with clarity, speed, and thoughtful UI/UX design."
+    ],
+    "contactFormEndpoint": "https://api.web3forms.com/submit",
+    "web3formsAccessKey": "b8afc581-c8a9-4598-930c-d523e128a784"
+  },
+  "socialChannels": [
+    {
+      "id": "email",
+      "label": "Email",
+      "placeholderHandle": "Add your email in src/data/profile.ts",
+      "url": "mailto:vikasjaatvikasjaat9024@gmail.com",
+      "displayValue": "E-mail"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "placeholderHandle": "Add your GitHub URL in src/data/profile.ts",
+      "url": "https://github.com/pixelv123",
+      "displayValue": "GitHub"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "placeholderHandle": "Not Available",
+      "url": null,
+      "displayValue": null
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram (Personal)",
+      "placeholderHandle": "Add your Instagram URL in src/data/profile.ts",
+      "url": "https://www.instagram.com/vikas_jaat2o?lqvp=YmNqcHppdTk5eW50",
+      "displayValue": "Instagram"
+    },
+    {
+      "id": "instagram-crewup",
+      "label": "Instagram (BUSINESS)",
+      "placeholderHandle": "Add CREWUP Instagram URL in src/data/profile.ts",
+      "url": "https://www.instagram.com/crewup_official1?lqvp=OGxodjVqeDFtcDEw",
+      "displayValue": "Instagram For Business"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "crewup",
+      "title": "CREWUP",
+      "tagline": "Teammate discovery, private communication & group collaboration",
+      "summary": "A social platform concept focused on helping people find teammates, communicate privately, and create groups.",
+      "status": "Concept",
+      "categories": [
+        "Android",
+        "Platform"
+      ],
+      "problemStatement": "Builders, students, and creators often struggle to find reliable teammates with complementary skills and keep small-group communication organized away from noisy public feeds.",
+      "visionAndScope": "CREWUP explores an intent-driven social space where individuals can discover collaborators based on shared project goals, message privately, and spin up focused team rooms.",
+      "keyCapabilities": [
+        "Skill and interest-based teammate discovery flows",
+        "Private one-to-one messaging architecture",
+        "Focused group creation for hackathons and product builds",
+        "Minimalist mobile-first user experience"
+      ],
+      "exploredStack": [
+        "Kotlin",
+        "Android Studio",
+        "Firebase",
+        "UI/UX Prototyping"
+      ],
+      "screenshotUrl": "https://i.ibb.co/5VZZrhP/c7227fbd345f.png",
+      "screenshotAlt": "CREWUP logo and brand preview",
+      "imageFit": "contain",
+      "imageSurface": "light",
+      "githubUrl": null,
+      "liveUrl": null,
+      "apkUrl": "https://github.com/pixelv123/CREWUP/releases/download/CREWUP.apk/CREWUP_1.0.0.apk",
+      "apkLabel": "Download APK (v1.0.0)",
+      "socialUrl": "https://www.instagram.com/crewup_official1?lqvp=OGxodjVqeDFtcDEw",
+      "socialLabel": "@crewup_official1",
+      "wireframeKind": "mobile-social"
+    },
+    {
+      "slug": "codeweave-ai",
+      "title": "CodeWeave AI",
+      "tagline": "AI-assisted application development environment",
+      "summary": "An AI-powered application development project.",
+      "status": "Prototype",
+      "categories": [
+        "Android",
+        "AI"
+      ],
+      "problemStatement": "Turning an app idea into structured code and UI screens involves repetitive boilerplate that slows down early experimentation and solo builders.",
+      "visionAndScope": "CodeWeave AI is an experimental prototype exploring how AI-assisted workflows can help structure, generate, and iterate on application code and interfaces faster.",
+      "keyCapabilities": [
+        "Prompt-driven project scaffolding and UI exploration",
+        "Structured code generation and iterative refinement flow",
+        "Developer-focused interface designed around fast experimentation",
+        "Modular architecture bridging AI workflows with app creation"
+      ],
+      "exploredStack": [
+        "Kotlin",
+        "Java",
+        "Android Studio",
+        "AI-assisted workflows"
+      ],
+      "screenshotUrl": "https://i.ibb.co/zTfYW0f6/5bdda1a7bc25.jpg",
+      "screenshotAlt": "CodeWeave AI brand icon preview",
+      "imageFit": "contain",
+      "imageSurface": "dark",
+      "githubUrl": null,
+      "liveUrl": null,
+      "apkUrl": "https://github.com/nova-software9024/NOVACodeAI01.in/releases/download/CodeWeaveAI_7.32.apk/CodeWeaveAI_7.32.apk",
+      "apkLabel": "Download APK (v7.32)",
+      "wireframeKind": "ai-builder"
+    }
+  ],
+  "skillCategories": [
+    {
+      "id": "programming",
+      "title": "Programming",
+      "subtitle": "Core languages I write and learn with",
+      "items": [
+        {
+          "name": "Kotlin",
+          "context": "Primary language for modern Android apps"
+        },
+        {
+          "name": "Java",
+          "context": "Object-oriented foundations & JVM ecosystem"
+        },
+        {
+          "name": "C",
+          "context": "Core programming logic & memory fundamentals"
+        },
+        {
+          "name": "JavaScript",
+          "context": "Interactive web interfaces & app logic"
+        }
+      ]
+    },
+    {
+      "id": "app-development",
+      "title": "App Development",
+      "subtitle": "Native Android architecture & cloud integration",
+      "items": [
+        {
+          "name": "Android Studio",
+          "context": "IDE, layout inspection & APK debugging"
+        },
+        {
+          "name": "Jetpack Compose",
+          "context": "Declarative Material & modern UI flows"
+        },
+        {
+          "name": "Firebase",
+          "context": "Authentication, realtime data & backend services"
+        }
+      ]
+    },
+    {
+      "id": "web-development",
+      "title": "Web Development",
+      "subtitle": "Clean, accessible & responsive browser experiences",
+      "items": [
+        {
+          "name": "HTML",
+          "context": "Semantic document structure & accessibility"
+        },
+        {
+          "name": "CSS",
+          "context": "Modern layouts, glass surfaces & motion"
+        },
+        {
+          "name": "JavaScript",
+          "context": "Client-side state & dynamic interactions"
+        },
+        {
+          "name": "Responsive Web Design",
+          "context": "Mobile-first fluid layouts across viewports"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "subtitle": "Daily workflow & AI-assisted building stack",
+      "items": [
+        {
+          "name": "GitHub",
+          "context": "Version control, repositories & collaboration"
+        },
+        {
+          "name": "VS Code",
+          "context": "Web development & rapid code editing"
+        },
+        {
+          "name": "Android Studio",
+          "context": "Native mobile builds & emulator testing"
+        },
+        {
+          "name": "AI-assisted development tools",
+          "context": "Prototyping, debugging & idea iteration"
+        }
+      ]
+    }
+  ],
+  "whatIBuild": [
+    {
+      "id": "android-apps",
+      "title": "Android Application Development",
+      "description": "Exploring and building native Android experiences with Kotlin, Jetpack Compose, and Firebase — focused on clean navigation, smooth performance, and practical daily utility.",
+      "tags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Android Studio",
+        "Firebase"
+      ]
+    },
+    {
+      "id": "web-dev",
+      "title": "Website Development",
+      "description": "Crafting minimalist, responsive web interfaces that prioritize speed, readability, and intentional visual hierarchy across mobile, tablet, and desktop screens.",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Responsive Design"
+      ]
+    },
+    {
+      "id": "ui-ux",
+      "title": "UI/UX Design",
+      "description": "Designing calm, intuitive product flows inspired by clarity and precision — reducing friction through thoughtful typography, spacing, and subtle micro-interactions.",
+      "tags": [
+        "Product Flows",
+        "Wireframing",
+        "Design Systems",
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "ai-solutions",
+      "title": "AI-powered Digital Solutions",
+      "description": "Connecting my BCA AI & Data Science studies with product thinking to prototype intelligent tools for code creation, accessibility guidance, and student productivity.",
+      "tags": [
+        "Applied AI",
+        "Automation",
+        "Product Prototypes",
+        "Data Thinking"
+      ]
+    }
+  ],
+  "journeyMilestones": [
+    {
+      "step": "01",
+      "title": "Started exploring technology and programming",
+      "description": "Began learning how software works beneath the surface—building logic through foundational programming languages like C and Java.",
+      "focusTag": "Foundations"
+    },
+    {
+      "step": "02",
+      "title": "Began learning software and app development",
+      "description": "Moved into Android Studio, Kotlin, Jetpack Compose, and responsive web technologies to turn static ideas into interactive screens.",
+      "focusTag": "App & Web Craft"
+    },
+    {
+      "step": "03",
+      "title": "Started experimenting with real-world projects",
+      "description": "Translated everyday challenges into concepts and prototypes—exploring social collaboration, learning platforms, service marketplaces, and AI tools.",
+      "focusTag": "Hands-on Building"
+    },
+    {
+      "step": "04",
+      "title": "Pursuing BCA in AI & Data Science",
+      "description": "Studying within the Department of Computer Science and Applications (CSA) at Vivekananda Global University (VGU), Jaipur, deepening computer science and AI foundations.",
+      "focusTag": "VGU · CSA"
+    },
+    {
+      "step": "05",
+      "title": "Working toward building independent digital products",
+      "description": "Combining software engineering, UI/UX sensitivity, and entrepreneurial thinking to build thoughtful products that solve meaningful problems.",
+      "focusTag": "Product Vision"
+    }
+  ]
+}

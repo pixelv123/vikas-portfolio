@@ -118,15 +118,18 @@ git push -u origin main
 4. Click **Save and Deploy**. `public/_redirects` is already included so `/projects/:slug` deep links work properly.
 5. **Custom Domain:** Open your Pages project → **Custom domains → Set up a custom domain**.
 
-## Admin panel (local only)
+## Admin panel
 
-`server.js` + `admin.html` are a local editing tool for `data.json`. The server
-binds to `127.0.0.1` by default and the admin API stays disabled until you set
-an admin token:
+All site content lives in `src/data/content.json`. Open `/admin.html` on the
+deployed site to edit it from your phone or computer:
 
-```bash
-ADMIN_TOKEN='choose-a-long-random-token' node server.js
-# then open http://127.0.0.1:8123/admin.html and enter the same token
-```
+1. Create a GitHub fine-grained personal access token
+   (github.com/settings/personal-access-tokens/new) with repository access
+   limited to this repository and **Contents: Read and write** permission.
+2. Paste the token into the admin panel. It is kept only in your browser
+   session and is sent only to `api.github.com`.
+3. Edit, press **Save & Publish**. The panel commits `content.json` to
+   `main`, and the hosting (Vercel/Cloudflare) redeploys the site
+   automatically in a minute or two.
 
-Never commit the token, and do not host `server.js` publicly.
+Never commit the token to the repository.

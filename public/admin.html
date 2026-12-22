@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' https: data:; base-uri 'none'; form-action 'none'">
+<title>Portfolio Admin — Vikas Choudhary</title>
+<style>
+  :root{--bg:#070b14;--panel:#0d1524;--panel2:#111c30;--line:#1c2a44;--txt:#e6edf7;--muted:#8ca0bd;--accent:#00d4ff;--accent2:#7c5cff;--ok:#22c55e;--danger:#ef4444}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding-bottom:90px}
+  a{color:var(--accent)}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(13,21,36,.92);margin-bottom:16px;position:sticky;top:10px;z-index:20}
+  header h1{font-size:18px;display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101a;font-weight:800}
+  .hint{color:var(--muted);font-size:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+  input[type=text],input[type=password],input[type=url],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 12px;font-size:14px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tab{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:13px}
+  .tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101a;border-color:transparent;font-weight:600}
+  section.pane{display:none}section.pane.on{display:block}
+  .item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .item-head b{color:var(--accent);font-size:13px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:600}
+  .btn-save{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101a}
+  .btn-add{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.35)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn-del{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.3);padding:5px 11px;border-radius:8px;cursor:pointer;font-size:12px}
+  #saveBar{position:fixed;bottom:0;left:0;right:0;background:rgba(7,11,20,.94);border-top:1px solid var(--line);padding:12px 16px;display:none;justify-content:center;gap:10px;z-index:50}
+  #saveBtn{padding:12px 34px;font-size:15px}
+  .toast{position:fixed;top:16px;right:16px;left:16px;max-width:520px;margin-left:auto;z-index:100;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#bbf7d0;padding:12px 16px;border-radius:10px;font-size:13px;display:none}
+  .toast.err{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fecaca}
+  .steps{color:var(--muted);font-size:13px;padding-left:18px;margin-bottom:12px}
+  .steps li{margin-bottom:6px}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="logo">P</span> Portfolio Admin</h1>
+    <div>
+      <span class="hint" id="statusHint">login karo</span>
+      <button class="btn btn-ghost" id="logoutBtn" style="display:none;padding:7px 12px">Logout</button>
+    </div>
+  </header>
+
+  <div class="card" id="loginCard">
+    <h2>GitHub token se login karo</h2>
+    <p>Ye panel tumhari site ka content GitHub par save karta hai. Token sirf tumhare browser me rehta hai, kahin upload nahi hota.</p>
+    <ol class="steps">
+      <li>GitHub par token banao: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a></li>
+      <li><b>Repository access</b> me "Only select repositories" karke sirf <code>vikas-portfolio</code> chuno.</li>
+      <li><b>Permissions</b> me <code>Contents</code> ko <b>Read and write</b> karo.</li>
+      <li>Token copy karke neeche paste karo. Token kisi ko mat bhejna.</li>
+    </ol>
+    <div class="field"><label>GitHub Token</label><input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off"></div>
+    <button class="btn btn-save" id="loginBtn">Login &amp; Content Load Karo</button>
+  </div>
+
+  <div id="app" style="display:none">
+    <nav class="tabs" id="tabs"></nav>
+    <section class="pane" data-pane="profile"></section>
+    <section class="pane" data-pane="projects"></section>
+    <section class="pane" data-pane="skills"></section>
+    <section class="pane" data-pane="journey"></section>
+    <section class="pane" data-pane="social"></section>
+  </div>
+</div>
+
+<div id="saveBar">
+  <button class="btn btn-ghost" id="reloadBtn">Dobara Load</button>
+  <button class="btn btn-save" id="saveBtn">Save &amp; Publish</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var OWNER = 'pixelv123', REPO = 'vikas-portfolio', BRANCH = 'main';
+var PATH = 'src/data/content.json';
+var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + PATH;
+var DATA = null, FILE_SHA = null;
+
+function token() { return sessionStorage.getItem('ghAdminToken') || ''; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg, err) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (err ? ' err' : '');
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(function () { t.style.display = 'none'; }, 6000);
+}
+function b64encodeUtf8(str) {
+  var bytes = new TextEncoder().encode(str), bin = '';
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64decodeUtf8(b64) {
+  var bin = atob(b64.replace(/\n/g, ''));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function ghFetch(url, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({
+    'Authorization': 'Bearer ' + token(),
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  }, opts.headers || {});
+  return fetch(url, opts);
+}
+
+function load() {
+  document.getElementById('statusHint').textContent = 'loading...';
+  return ghFetch(API + '?ref=' + BRANCH).then(function (r) {
+    if (r.status === 401 || r.status === 403) throw new Error('Token galat hai ya permission nahi hai. Contents: Read and write check karo.');
+    if (!r.ok) throw new Error('GitHub se load nahi hua (status ' + r.status + ')');
+    return r.json();
+  }).then(function (j) {
+    FILE_SHA = j.sha;
+    DATA = JSON.parse(b64decodeUtf8(j.content));
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('saveBar').style.display = 'flex';
+    document.getElementById('logoutBtn').style.display = 'inline-block';
+    document.getElementById('statusHint').textContent = 'content loaded';
+    buildTabs(); renderAll();
+  }).catch(function (e) {
+    document.getElementById('statusHint').textContent = 'login karo';
+    toast(e.message || 'Load fail ho gaya', true);
+  });
+}
+
+var TABS = [['profile', 'Profile'], ['projects', 'Projects'], ['skills', 'Skills'], ['journey', 'Journey'], ['social', 'Social Links']];
+function buildTabs() {
+  var nav = document.getElementById('tabs');
+  nav.innerHTML = TABS.map(function (t, i) {
+    return '<button class="tab' + (i === 0 ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
+  }).join('');
+  nav.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      nav.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      document.querySelectorAll('.pane').forEach(function (p) {
+        p.classList.toggle('on', p.getAttribute('data-pane') === b.getAttribute('data-tab'));
+      });
+    });
+  });
+  document.querySelector('.pane[data-pane="profile"]').classList.add('on');
+}
+
+function field(label, path, value, type) {
+  type = type || 'text';
+  if (type === 'textarea') {
+    return '<div class="field"><label>' + label + '</label><textarea data-bind="' + path + '">' + esc(value) + '</textarea></div>';
+  }
+  if (type === 'lines') {
+    return '<div class="field"><label>' + label + ' (har line me ek)</label><textarea data-bind="' + path + '" data-type="lines">' + esc((value || []).join('\n')) + '</textarea></div>';
+  }
+  if (type === 'comma') {
+    return '<div class="field"><label>' + label + ' (comma se alag)</label><input type="text" data-bind="' + path + '" data-type="comma" value="' + esc((value || []).join(', ')) + '"></div>';
+  }
+  return '<div class="field"><label>' + label + '</label><input type="text" data-bind="' + path + '" value="' + esc(value) + '"></div>';
+}
+function selectField(label, path, value, options) {
+  return '<div class="field"><label>' + label + '</label><select data-bind="' + path + '">' +
+    options.map(function (o) { return '<option value="' + o + '"' + (o === value ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+    '</select></div>';
+}
+
+function renderProfile() {
+  var p = DATA.profile;
+  document.querySelector('[data-pane="profile"]').innerHTML =
+    '<div class="card"><h2>Profile</h2><p>Naam, heading aur about wala hissa.</p>' +
+    '<div class="row">' +
+    field('Naam', 'profile.name', p.name) +
+    field('Initials', 'profile.initials', p.initials) +
+    field('Profession', 'profile.profession', p.profession) +
+    field('Location', 'profile.location', p.location) +
+    '</div>' +
+    field('Availability Badge', 'profile.availabilityBadge', p.availabilityBadge) +
+    field('Hero Heading', 'profile.heroHeading', p.heroHeading) +
+    field('Hero Subheading', 'profile.heroSubheading', p.heroSubheading, 'textarea') +
+    field('Hero Intro', 'profile.heroIntro', p.heroIntro, 'textarea') +
+    field('Quote', 'profile.positioningQuote', p.positioningQuote, 'textarea') +
+    '<div class="row">' +
+    field('Education', 'profile.education', p.education) +
+    field('University', 'profile.university', p.university) +
+    field('Department', 'profile.department', p.department) +
+    field('Profile Photo URL', 'profile.profileImageUrl', p.profileImageUrl) +
+    '</div>' +
+    field('Interests', 'profile.interests', p.interests, 'comma') +
+    field('About Paragraphs', 'profile.aboutParagraphs', p.aboutParagraphs, 'lines') +
+    '</div>';
+}
+
+function renderProjects() {
+  var html = '<div class="card"><h2>Projects</h2><p>Har project ek card hai. Naya project add bhi kar sakte ho.</p>';
+  DATA.projects.forEach(function (p, i) {
+    var b = 'projects.' + i + '.';
+    html += '<div class="item"><div class="item-head"><b>' + esc(p.title || ('Project ' + (i + 1))) + '</b>' +
+      '<button class="btn-del" data-del="projects" data-i="' + i + '">Hatao</button></div>' +
+      '<div class="row">' +
+      field('Title', b + 'title', p.title) +
+      field('Slug (URL wala naam)', b + 'slug', p.slug) +
+      selectField('Status', b + 'status', p.status, ['Completed', 'Prototype', 'Concept']) +
+      field('Categories', b + 'categories', p.categories, 'comma') +
+      '</div>' +
+      field('Tagline', b + 'tagline', p.tagline) +
+      field('Summary', b + 'summary', p.summary, 'textarea') +
+      field('Problem Statement', b + 'problemStatement', p.problemStatement, 'textarea') +
+      field('Vision & Scope', b + 'visionAndScope', p.visionAndScope, 'textarea') +
+      field('Key Capabilities', b + 'keyCapabilities', p.keyCapabilities, 'lines') +
+      field('Tech Stack', b + 'exploredStack', p.exploredStack, 'comma') +
+      '<div class="row">' +
+      field('Screenshot URL', b + 'screenshotUrl', p.screenshotUrl) +
+      field('GitHub URL', b + 'githubUrl', p.githubUrl) +
+      field('Live URL', b + 'liveUrl', p.liveUrl) +
+      field('APK URL', b + 'apkUrl', p.apkUrl) +
+      field('APK Button Text', b + 'apkLabel', p.apkLabel) +
+      field('Social URL', b + 'socialUrl', p.socialUrl) +
+      field('Social Label', b + 'socialLabel', p.socialLabel) +
+      selectField('Design Style', b + 'wireframeKind', p.wireframeKind,
+        ['mobile-social', 'edu-video', 'ai-builder', 'ai-map', 'marketplace', 'campus-hub']) +
+      '</div></div>';
+  });
+  html += '<button class="btn btn-add" data-add="projects">+ Naya Project</button></div>';
+  document.querySelector('[data-pane="projects"]').innerHTML = html;
+}
+
+function renderSkills() {
+  var html = '<div class="card"><h2>Skill Categories</h2><p>Har line me: Skill ka naam | chhota description</p>';
+  DATA.skillCategories.forEach(function (c, i) {
+    var b = 'skillCategories.' + i + '.';
+    var lines = (c.items || []).map(function (it) { return it.name + ' | ' + it.context; });
+    html += '<div class="item"><div class="item-head"><b>' + esc(c.title) + '</b>' +
+      '<button class="btn-del" data-del="skillCategories" data-i="' + i + '">Hatao</button></div>' +
+      '<div class="row">' + field('Title', b + 'title', c.title) + field('Subtitle', b + 'subtitle', c.subtitle) + '</div>' +
+      '<div class="field"><label>Skills (Naam | Description)</label><textarea data-bind="' + b + 'items" data-type="skillitems">' + esc(lines.join('\n')) + '</textarea></div></div>';
+  });
+  html += '<button class="btn btn-add" data-add="skillCategories">+ Nayi Category</button></div>';
+
+  html += '<div class="card"><h2>What I Build</h2>';
+  DATA.whatIBuild.forEach(function (w, i) {
+    var b = 'whatIBuild.' + i + '.';
+    html += '<div class="item"><div class="item-head"><b>' + esc(w.title) + '</b>' +
+      '<button class="btn-del" data-del="whatIBuild" data-i="' + i + '">Hatao</button></div>' +
+      field('Title', b + 'title', w.title) +
+      field('Description', b + 'description', w.description, 'textarea') +
+      field('Tags', b + 'tags', w.tags, 'comma') + '</div>';
+  });
+  html += '<button class="btn btn-add" data-add="whatIBuild">+ Naya Card</button></div>';
+  document.querySelector('[data-pane="skills"]').innerHTML = html;
+}
+
+function renderJourney() {
+  var html = '<div class="card"><h2>Journey</h2>';
+  DATA.journeyMilestones.forEach(function (m, i) {
+    var b = 'journeyMilestones.' + i + '.';
+    html += '<div class="item"><div class="item-head"><b>Step ' + esc(m.step) + '</b>' +
+      '<button class="btn-del" data-del="journeyMilestones" data-i="' + i + '">Hatao</button></div>' +
+      '<div class="row">' + field('Step', b + 'step', m.step) + field('Focus Tag', b + 'focusTag', m.focusTag) + '</div>' +
+      field('Title', b + 'title', m.title) +
+      field('Description', b + 'description', m.description, 'textarea') + '</div>';
+  });
+  html += '<button class="btn btn-add" data-add="journeyMilestones">+ Naya Step</button></div>';
+  document.querySelector('[data-pane="journey"]').innerHTML = html;
+}
+
+function renderSocial() {
+  var html = '<div class="card"><h2>Social Links</h2><p>Khali chhoda to site par "pending" dikhega.</p>';
+  DATA.socialChannels.forEach(function (s, i) {
+    var b = 'socialChannels.' + i + '.';
+    html += '<div class="item"><div class="item-head"><b>' + esc(s.label) + '</b></div>' +
+      '<div class="row">' +
+      field('Label', b + 'label', s.label) +
+      field('URL', b + 'url', s.url) +
+      field('Dikhne wala text', b + 'displayValue', s.displayValue) +
+      '</div></div>';
+  });
+  html += '</div>';
+  document.querySelector('[data-pane="social"]').innerHTML = html;
+}
+
+function renderAll() {
+  renderProfile(); renderProjects(); renderSkills(); renderJourney(); renderSocial();
+  document.querySelectorAll('[data-add]').forEach(function (btn) {
+    btn.addEventListener('click', function () { addItem(btn.getAttribute('data-add')); });
+  });
+  document.querySelectorAll('[data-del]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      collect();
+      DATA[btn.getAttribute('data-del')].splice(Number(btn.getAttribute('data-i')), 1);
+      renderAll();
+    });
+  });
+}
+
+function addItem(key) {
+  collect();
+  if (key === 'projects') DATA.projects.push({
+    slug: '', title: 'Naya Project', tagline: '', summary: '', status: 'Concept',
+    categories: ['Web'], problemStatement: '', visionAndScope: '', keyCapabilities: [],
+    exploredStack: [], screenshotUrl: null, screenshotAlt: '', imageFit: 'contain',
+    imageSurface: 'light', githubUrl: null, liveUrl: null, apkUrl: null, apkLabel: '',
+    socialUrl: null, socialLabel: '', wireframeKind: 'campus-hub'
+  });
+  if (key === 'skillCategories') DATA.skillCategories.push({ id: 'cat-' + Date.now(), title: 'Nayi Category', subtitle: '', items: [] });
+  if (key === 'whatIBuild') DATA.whatIBuild.push({ id: 'build-' + Date.now(), title: 'Naya Card', description: '', tags: [] });
+  if (key === 'journeyMilestones') DATA.journeyMilestones.push({
+    step: String(DATA.journeyMilestones.length + 1).padStart(2, '0'), title: '', description: '', focusTag: ''
+  });
+  renderAll();
+}
+
+var NULLABLE = { url: 1, displayValue: 1, screenshotUrl: 1, githubUrl: 1, liveUrl: 1, apkUrl: 1, socialUrl: 1 };
+function setPath(obj, path, value) {
+  var parts = path.split('.'), o = obj;
+  for (var i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  o[parts[parts.length - 1]] = value;
+}
+function collect() {
+  document.querySelectorAll('[data-bind]').forEach(function (el) {
+    var path = el.getAttribute('data-bind'), type = el.getAttribute('data-type'), v = el.value;
+    if (type === 'lines') v = v.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    else if (type === 'comma') v = v.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    else if (type === 'skillitems') {
+      v = v.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (line) {
+        var idx = line.indexOf('|');
+        return idx === -1 ? { name: line, context: '' }
+          : { name: line.slice(0, idx).trim(), context: line.slice(idx + 1).trim() };
+      });
+    } else {
+      v = v.trim();
+      var last = path.split('.').pop();
+      if (v === '' && NULLABLE[last]) v = null;
+    }
+    setPath(DATA, path, v);
+  });
+  // slug auto-fill + screenshot alt
+  DATA.projects.forEach(function (p) {
+    if (!p.slug && p.title) p.slug = p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!p.screenshotAlt) p.screenshotAlt = (p.title || 'Project') + ' preview';
+  });
+}
+
+function save() {
+  collect();
+  if (!DATA.profile.name) { toast('Naam khali nahi ho sakta', true); return; }
+  var slugs = {};
+  for (var i = 0; i < DATA.projects.length; i++) {
+    var s = DATA.projects[i].slug;
+    if (slugs[s]) { toast('Do projects ka slug ek jaisa hai: ' + s, true); return; }
+    slugs[s] = 1;
+  }
+  var btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = 'Save ho raha hai...';
+  ghFetch(API, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: 'Update portfolio content via admin panel',
+      content: b64encodeUtf8(JSON.stringify(DATA, null, 2) + '\n'),
+      sha: FILE_SHA,
+      branch: BRANCH
+    })
+  }).then(function (r) {
+    return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+  }).then(function (res) {
+    if (!res.ok) {
+      if (res.status === 409) throw new Error('Content kahin aur se badal gaya hai. Dobara Load karke fir save karo.');
+      throw new Error('Save fail: ' + (res.j.message || res.status));
+    }
+    FILE_SHA = res.j.content.sha;
+    toast('Save ho gaya! Site 1-2 minute me update ho jayegi.');
+    document.getElementById('statusHint').textContent = 'saved ' + new Date().toLocaleTimeString();
+  }).catch(function (e) {
+    toast(e.message || 'Save fail ho gaya', true);
+  }).finally(function () {
+    btn.disabled = false; btn.textContent = 'Save & Publish';
+  });
+}
+
+document.getElementById('loginBtn').addEventListener('click', function () {
+  var t = document.getElementById('tokenInput').value.trim();
+  if (!t) { toast('Pehle token paste karo', true); return; }
+  sessionStorage.setItem('ghAdminToken', t);
+  load();
+});
+document.getElementById('logoutBtn').addEventListener('click', function () {
+  sessionStorage.removeItem('ghAdminToken');
+  location.reload();
+});
+document.getElementById('saveBtn').addEventListener('click', save);
+document.getElementById('reloadBtn').addEventListener('click', load);
+if (token()) load();
+</script>
+</body>
+</html>
