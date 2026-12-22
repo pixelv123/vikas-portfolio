@@ -140,14 +140,15 @@ export function ProjectsSection() {
         ) : (
           <motion.div layout className="grid gap-6 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
+              {filteredProjects.map((project, index) => (
                 <motion.article
                   key={project.slug}
                   layout
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0, y: 24, scale: 0.97, filter: 'blur(5px)' }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, scale: 0.95, filter: 'blur(4px)' }}
+                  whileHover={{ y: -6, transition: { type: 'spring', stiffness: 300, damping: 22 } }}
+                  transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   className="liquid-glass liquid-glass-interactive group flex flex-col justify-between rounded-3xl p-5"
                 >
                   <div>

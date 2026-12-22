@@ -12,7 +12,12 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* Drifting ambient blobs */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="animate-blob absolute -top-24 right-[8%] h-72 w-72 rounded-full bg-zinc-900/[0.07] blur-3xl dark:bg-white/[0.09]" />
+        <div className="animate-blob-late absolute bottom-[-6rem] left-[4%] h-80 w-80 rounded-full bg-zinc-900/[0.05] blur-3xl dark:bg-white/[0.06]" />
+      </div>
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Narrative */}
           <div className="lg:col-span-7">
@@ -38,12 +43,33 @@ export function HeroSection() {
 
             <motion.h1
               id="hero-heading"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } },
+              }}
               className="text-4xl font-semibold tracking-[-0.035em] text-zinc-950 dark:text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]"
             >
-              {PROFILE.heroHeading}
+              {PROFILE.heroHeading.split(' ').map((word, i) => (
+                <span key={i} className="inline-block overflow-hidden pb-1 -mb-1 align-bottom">
+                  <motion.span
+                    className="inline-block"
+                    variants={{
+                      hidden: { opacity: 0, y: '110%', rotate: 3 },
+                      visible: {
+                        opacity: 1,
+                        y: '0%',
+                        rotate: 0,
+                        transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                      },
+                    }}
+                  >
+                    {word}
+                    {i < PROFILE.heroHeading.split(' ').length - 1 ? '\u00A0' : ''}
+                  </motion.span>
+                </span>
+              ))}
             </motion.h1>
 
             <motion.p
@@ -70,25 +96,31 @@ export function HeroSection() {
               transition={{ duration: 0.55, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
               className="mt-8 flex flex-wrap items-center gap-3.5"
             >
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                 onClick={() => navigateToSection('projects')}
                 className="group inline-flex items-center gap-2 rounded-full bg-zinc-950 px-6 py-3 text-sm font-medium text-white shadow-lg shadow-zinc-950/15 transition-all hover:-translate-y-0.5 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-white dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200 dark:focus-visible:outline-white"
               >
                 <span>View My Projects</span>
                 <ArrowRight
-                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                 onClick={() => navigateToSection('contact')}
                 className="liquid-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-zinc-900 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-white dark:focus-visible:outline-white"
               >
                 <span>Let&apos;s Connect</span>
-              </button>
+              </motion.button>
             </motion.div>
           </div>
 
@@ -99,14 +131,14 @@ export function HeroSection() {
             transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
-            <div className="liquid-glass relative overflow-hidden rounded-[2rem] p-4 sm:p-5">
+            <div className="liquid-glass shine animate-float-slow group relative overflow-hidden rounded-[2rem] p-4 sm:p-5">
               {/* Profile Portrait Frame */}
               <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-[1.45rem] border border-zinc-900/10 bg-zinc-100/80 dark:border-white/10 dark:bg-white/[0.04]">
                 {PROFILE.profileImageUrl ? (
                   <img
                     src={PROFILE.profileImageUrl}
                     alt={PROFILE.profileImageAlt}
-                    className="h-full w-full object-cover object-[50%_55%]"
+                    className="h-full w-full object-cover object-[50%_55%] transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
                   />
                 ) : (
                   <div className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center">
