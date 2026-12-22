@@ -51,22 +51,22 @@
   <header>
     <h1><span class="logo">P</span> Portfolio Admin</h1>
     <div>
-      <span class="hint" id="statusHint">login karo</span>
+      <span class="hint" id="statusHint">please log in</span>
       <button class="btn btn-ghost" id="logoutBtn" style="display:none;padding:7px 12px">Logout</button>
     </div>
   </header>
 
   <div class="card" id="loginCard">
-    <h2>GitHub token se login karo</h2>
-    <p>Ye panel tumhari site ka content GitHub par save karta hai. Token sirf tumhare browser me rehta hai, kahin upload nahi hota.</p>
+    <h2>Log in with your GitHub token</h2>
+    <p>This panel saves your site content to GitHub. Your token stays only in your browser and is never uploaded anywhere.</p>
     <ol class="steps">
-      <li>GitHub par token banao: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a></li>
-      <li><b>Repository access</b> me "Only select repositories" karke sirf <code>vikas-portfolio</code> chuno.</li>
-      <li><b>Permissions</b> me <code>Contents</code> ko <b>Read and write</b> karo.</li>
-      <li>Token copy karke neeche paste karo. Token kisi ko mat bhejna.</li>
+      <li>Create a token on GitHub: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/personal-access-tokens/new</a></li>
+      <li>Under <b>Repository access</b>, choose "Only select repositories" and select only <code>vikas-portfolio</code>.</li>
+      <li>Under <b>Permissions</b>, set <code>Contents</code> to <b>Read and write</b>.</li>
+      <li>Copy the token and paste it below. Never share your token with anyone.</li>
     </ol>
     <div class="field"><label>GitHub Token</label><input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off"></div>
-    <button class="btn btn-save" id="loginBtn">Login &amp; Content Load Karo</button>
+    <button class="btn btn-save" id="loginBtn">Log In &amp; Load Content</button>
   </div>
 
   <div id="app" style="display:none">
@@ -81,8 +81,8 @@
 </div>
 
 <div id="saveBar">
-  <button class="btn btn-ghost" id="previewBtn">Site Dekho</button>
-  <button class="btn btn-ghost" id="reloadBtn">Dobara Load</button>
+  <button class="btn btn-ghost" id="previewBtn">View Site</button>
+  <button class="btn btn-ghost" id="reloadBtn">Reload</button>
   <button class="btn btn-save" id="saveBtn">Save &amp; Publish</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -130,8 +130,8 @@ function ghFetch(url, opts) {
 function load() {
   document.getElementById('statusHint').textContent = 'loading...';
   return ghFetch(API + '?ref=' + BRANCH).then(function (r) {
-    if (r.status === 401 || r.status === 403) throw new Error('Token galat hai ya permission nahi hai. Contents: Read and write check karo.');
-    if (!r.ok) throw new Error('GitHub se load nahi hua (status ' + r.status + ')');
+    if (r.status === 401 || r.status === 403) throw new Error('Invalid token or missing permission. Check Contents: Read and write.');
+    if (!r.ok) throw new Error('Could not load from GitHub (status ' + r.status + ')');
     return r.json();
   }).then(function (j) {
     FILE_SHA = j.sha;
@@ -143,8 +143,8 @@ function load() {
     document.getElementById('statusHint').textContent = 'content loaded';
     buildTabs(); renderAll();
   }).catch(function (e) {
-    document.getElementById('statusHint').textContent = 'login karo';
-    toast(e.message || 'Load fail ho gaya', true);
+    document.getElementById('statusHint').textContent = 'please log in';
+    toast(e.message || 'Failed to load', true);
   });
 }
 
@@ -172,10 +172,10 @@ function field(label, path, value, type) {
     return '<div class="field"><label>' + label + '</label><textarea data-bind="' + path + '">' + esc(value) + '</textarea></div>';
   }
   if (type === 'lines') {
-    return '<div class="field"><label>' + label + ' (har line me ek)</label><textarea data-bind="' + path + '" data-type="lines">' + esc((value || []).join('\n')) + '</textarea></div>';
+    return '<div class="field"><label>' + label + ' (one per line)</label><textarea data-bind="' + path + '" data-type="lines">' + esc((value || []).join('\n')) + '</textarea></div>';
   }
   if (type === 'comma') {
-    return '<div class="field"><label>' + label + ' (comma se alag)</label><input type="text" data-bind="' + path + '" data-type="comma" value="' + esc((value || []).join(', ')) + '"></div>';
+    return '<div class="field"><label>' + label + ' (comma separated)</label><input type="text" data-bind="' + path + '" data-type="comma" value="' + esc((value || []).join(', ')) + '"></div>';
   }
   return '<div class="field"><label>' + label + '</label><input type="text" data-bind="' + path + '" value="' + esc(value) + '"></div>';
 }
@@ -188,9 +188,9 @@ function selectField(label, path, value, options) {
 function renderProfile() {
   var p = DATA.profile;
   document.querySelector('[data-pane="profile"]').innerHTML =
-    '<div class="card"><h2>Profile</h2><p>Naam, heading aur about wala hissa.</p>' +
+    '<div class="card"><h2>Profile</h2><p>Name, heading and about section.</p>' +
     '<div class="row">' +
-    field('Naam', 'profile.name', p.name) +
+    field('Name', 'profile.name', p.name) +
     field('Initials', 'profile.initials', p.initials) +
     field('Profession', 'profile.profession', p.profession) +
     field('Location', 'profile.location', p.location) +
@@ -206,18 +206,18 @@ function renderProfile() {
     field('Department', 'profile.department', p.department) +
     field('Profile Photo URL', 'profile.profileImageUrl', p.profileImageUrl) +
     '</div>' +
-    '<div class="field"><label>Profile Photo Upload (phone se)</label><input type="file" accept="image/*" data-upload="profile"></div>' +
+    '<div class="field"><label>Profile Photo Upload (from phone)</label><input type="file" accept="image/*" data-upload="profile"></div>' +
     field('Interests', 'profile.interests', p.interests, 'comma') +
     field('About Paragraphs', 'profile.aboutParagraphs', p.aboutParagraphs, 'lines') +
     '</div>';
 }
 
 function renderProjects() {
-  var html = '<div class="card"><h2>Projects</h2><p>Har project ek card hai. Naya project add bhi kar sakte ho.</p>';
+  var html = '<div class="card"><h2>Projects</h2><p>Each project is a card. You can also add a new project.</p>';
   DATA.projects.forEach(function (p, i) {
     var b = 'projects.' + i + '.';
     html += '<div class="item"><div class="item-head"><b>' + esc(p.title || ('Project ' + (i + 1))) + '</b>' +
-      '<button class="btn-del" data-del="projects" data-i="' + i + '">Hatao</button></div>' +
+      '<button class="btn-del" data-del="projects" data-i="' + i + '">Remove</button></div>' +
       '<div class="row">' +
       field('Title', b + 'title', p.title) +
       field('Slug (URL wala naam)', b + 'slug', p.slug) +
@@ -232,7 +232,7 @@ function renderProjects() {
       field('Tech Stack', b + 'exploredStack', p.exploredStack, 'comma') +
       '<div class="row">' +
       field('Screenshot URL', b + 'screenshotUrl', p.screenshotUrl) +
-      '<div class="field"><label>Screenshot Upload (phone se)</label><input type="file" accept="image/*" data-upload="project" data-i="' + i + '"></div>' +
+      '<div class="field"><label>Screenshot Upload (from phone)</label><input type="file" accept="image/*" data-upload="project" data-i="' + i + '"></div>' +
       field('GitHub URL', b + 'githubUrl', p.githubUrl) +
       field('Live URL', b + 'liveUrl', p.liveUrl) +
       field('APK URL', b + 'apkUrl', p.apkUrl) +
@@ -243,32 +243,32 @@ function renderProjects() {
         ['mobile-social', 'edu-video', 'ai-builder', 'ai-map', 'marketplace', 'campus-hub']) +
       '</div></div>';
   });
-  html += '<button class="btn btn-add" data-add="projects">+ Naya Project</button></div>';
+  html += '<button class="btn btn-add" data-add="projects">+ New Project</button></div>';
   document.querySelector('[data-pane="projects"]').innerHTML = html;
 }
 
 function renderSkills() {
-  var html = '<div class="card"><h2>Skill Categories</h2><p>Har line me: Skill ka naam | chhota description</p>';
+  var html = '<div class="card"><h2>Skill Categories</h2><p>One per line: Skill name | short description</p>';
   DATA.skillCategories.forEach(function (c, i) {
     var b = 'skillCategories.' + i + '.';
     var lines = (c.items || []).map(function (it) { return it.name + ' | ' + it.context; });
     html += '<div class="item"><div class="item-head"><b>' + esc(c.title) + '</b>' +
-      '<button class="btn-del" data-del="skillCategories" data-i="' + i + '">Hatao</button></div>' +
+      '<button class="btn-del" data-del="skillCategories" data-i="' + i + '">Remove</button></div>' +
       '<div class="row">' + field('Title', b + 'title', c.title) + field('Subtitle', b + 'subtitle', c.subtitle) + '</div>' +
-      '<div class="field"><label>Skills (Naam | Description)</label><textarea data-bind="' + b + 'items" data-type="skillitems">' + esc(lines.join('\n')) + '</textarea></div></div>';
+      '<div class="field"><label>Skills (Name | Description)</label><textarea data-bind="' + b + 'items" data-type="skillitems">' + esc(lines.join('\n')) + '</textarea></div></div>';
   });
-  html += '<button class="btn btn-add" data-add="skillCategories">+ Nayi Category</button></div>';
+  html += '<button class="btn btn-add" data-add="skillCategories">+ New Category</button></div>';
 
   html += '<div class="card"><h2>What I Build</h2>';
   DATA.whatIBuild.forEach(function (w, i) {
     var b = 'whatIBuild.' + i + '.';
     html += '<div class="item"><div class="item-head"><b>' + esc(w.title) + '</b>' +
-      '<button class="btn-del" data-del="whatIBuild" data-i="' + i + '">Hatao</button></div>' +
+      '<button class="btn-del" data-del="whatIBuild" data-i="' + i + '">Remove</button></div>' +
       field('Title', b + 'title', w.title) +
       field('Description', b + 'description', w.description, 'textarea') +
       field('Tags', b + 'tags', w.tags, 'comma') + '</div>';
   });
-  html += '<button class="btn btn-add" data-add="whatIBuild">+ Naya Card</button></div>';
+  html += '<button class="btn btn-add" data-add="whatIBuild">+ New Card</button></div>';
   document.querySelector('[data-pane="skills"]').innerHTML = html;
 }
 
@@ -277,24 +277,24 @@ function renderJourney() {
   DATA.journeyMilestones.forEach(function (m, i) {
     var b = 'journeyMilestones.' + i + '.';
     html += '<div class="item"><div class="item-head"><b>Step ' + esc(m.step) + '</b>' +
-      '<button class="btn-del" data-del="journeyMilestones" data-i="' + i + '">Hatao</button></div>' +
+      '<button class="btn-del" data-del="journeyMilestones" data-i="' + i + '">Remove</button></div>' +
       '<div class="row">' + field('Step', b + 'step', m.step) + field('Focus Tag', b + 'focusTag', m.focusTag) + '</div>' +
       field('Title', b + 'title', m.title) +
       field('Description', b + 'description', m.description, 'textarea') + '</div>';
   });
-  html += '<button class="btn btn-add" data-add="journeyMilestones">+ Naya Step</button></div>';
+  html += '<button class="btn btn-add" data-add="journeyMilestones">+ New Step</button></div>';
   document.querySelector('[data-pane="journey"]').innerHTML = html;
 }
 
 function renderSocial() {
-  var html = '<div class="card"><h2>Social Links</h2><p>Khali chhoda to site par "pending" dikhega.</p>';
+  var html = '<div class="card"><h2>Social Links</h2><p>Leave empty to show "pending" on the site.</p>';
   DATA.socialChannels.forEach(function (s, i) {
     var b = 'socialChannels.' + i + '.';
     html += '<div class="item"><div class="item-head"><b>' + esc(s.label) + '</b></div>' +
       '<div class="row">' +
       field('Label', b + 'label', s.label) +
       field('URL', b + 'url', s.url) +
-      field('Dikhne wala text', b + 'displayValue', s.displayValue) +
+      field('Display text', b + 'displayValue', s.displayValue) +
       '</div></div>';
   });
   html += '</div>';
@@ -303,15 +303,15 @@ function renderSocial() {
 
 function renderNotes() {
   if (!DATA.notes) DATA.notes = [];
-  var html = '<div class="card"><h2>Notes</h2><p>Site ke Notes section me dikhengi.</p>';
+  var html = '<div class="card"><h2>Notes</h2><p>These appear in the Notes section of your site.</p>';
   DATA.notes.forEach(function (n, i) {
     var b = 'notes.' + i + '.';
     html += '<div class="item"><div class="item-head"><b>' + esc(n.title || ('Note ' + (i + 1))) + '</b>' +
-      '<button class="btn-del" data-del="notes" data-i="' + i + '">Hatao</button></div>' +
+      '<button class="btn-del" data-del="notes" data-i="' + i + '">Remove</button></div>' +
       '<div class="row">' + field('Title', b + 'title', n.title) + field('Date (YYYY-MM-DD)', b + 'date', n.date) + '</div>' +
       field('Note', b + 'body', n.body, 'textarea') + '</div>';
   });
-  html += '<button class="btn btn-add" data-add="notes">+ Nayi Note</button></div>';
+  html += '<button class="btn btn-add" data-add="notes">+ New Note</button></div>';
   document.querySelector('[data-pane="notes"]').innerHTML = html;
 }
 
@@ -337,17 +337,17 @@ function renderAll() {
 function addItem(key) {
   collect();
   if (key === 'projects') DATA.projects.push({
-    slug: '', title: 'Naya Project', tagline: '', summary: '', status: 'Concept',
+    slug: '', title: 'New Project', tagline: '', summary: '', status: 'Concept',
     categories: ['Web'], problemStatement: '', visionAndScope: '', keyCapabilities: [],
     exploredStack: [], screenshotUrl: null, screenshotAlt: '', imageFit: 'contain',
     imageSurface: 'light', githubUrl: null, liveUrl: null, apkUrl: null, apkLabel: '',
     socialUrl: null, socialLabel: '', wireframeKind: 'campus-hub'
   });
-  if (key === 'skillCategories') DATA.skillCategories.push({ id: 'cat-' + Date.now(), title: 'Nayi Category', subtitle: '', items: [] });
-  if (key === 'whatIBuild') DATA.whatIBuild.push({ id: 'build-' + Date.now(), title: 'Naya Card', description: '', tags: [] });
+  if (key === 'skillCategories') DATA.skillCategories.push({ id: 'cat-' + Date.now(), title: 'New Category', subtitle: '', items: [] });
+  if (key === 'whatIBuild') DATA.whatIBuild.push({ id: 'build-' + Date.now(), title: 'New Card', description: '', tags: [] });
   if (key === 'notes') {
     if (!DATA.notes) DATA.notes = [];
-    DATA.notes.push({ title: 'Nayi note', date: new Date().toISOString().slice(0, 10), body: '' });
+    DATA.notes.push({ title: 'New note', date: new Date().toISOString().slice(0, 10), body: '' });
   }
   if (key === 'journeyMilestones') DATA.journeyMilestones.push({
     step: String(DATA.journeyMilestones.length + 1).padStart(2, '0'), title: '', description: '', focusTag: ''
@@ -388,15 +388,15 @@ function collect() {
 
 function save() {
   collect();
-  if (!DATA.profile.name) { toast('Naam khali nahi ho sakta', true); return; }
+  if (!DATA.profile.name) { toast('Name cannot be empty', true); return; }
   var slugs = {};
   for (var i = 0; i < DATA.projects.length; i++) {
     var s = DATA.projects[i].slug;
-    if (slugs[s]) { toast('Do projects ka slug ek jaisa hai: ' + s, true); return; }
+    if (slugs[s]) { toast('Two projects have the same slug: ' + s, true); return; }
     slugs[s] = 1;
   }
   var btn = document.getElementById('saveBtn');
-  btn.disabled = true; btn.textContent = 'Save ho raha hai...';
+  btn.disabled = true; btn.textContent = 'Saving...';
   ghFetch(API, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -410,26 +410,26 @@ function save() {
     return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
   }).then(function (res) {
     if (!res.ok) {
-      if (res.status === 409) throw new Error('Content kahin aur se badal gaya hai. Dobara Load karke fir save karo.');
-      throw new Error('Save fail: ' + (res.j.message || res.status));
+      if (res.status === 409) throw new Error('Content changed somewhere else. Reload and save again.');
+      throw new Error('Save failed: ' + (res.j.message || res.status));
     }
     FILE_SHA = res.j.content.sha;
-    toast('Save ho gaya! Site 1-2 minute me update ho jayegi.');
+    toast('Saved! Your site will update in 1-2 minutes.');
     document.getElementById('statusHint').textContent = 'saved ' + new Date().toLocaleTimeString();
   }).catch(function (e) {
-    toast(e.message || 'Save fail ho gaya', true);
+    toast(e.message || 'Save failed', true);
   }).finally(function () {
     btn.disabled = false; btn.textContent = 'Save & Publish';
   });
 }
 
 function uploadImage(file, kind, index) {
-  if (file.size > 2 * 1024 * 1024) { toast('Photo 2MB se chhoti rakho', true); return; }
+  if (file.size > 2 * 1024 * 1024) { toast('Keep the photo under 2MB', true); return; }
   collect();
   var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   var name = (kind === 'profile' ? 'profile' : 'project') + '-' + Date.now() + '.' + ext;
   var path = 'public/images/' + name;
-  toast('Photo upload ho rahi hai...');
+  toast('Uploading photo...');
   file.arrayBuffer().then(function (buf) {
     var bytes = new Uint8Array(buf), bin = '';
     for (var i = 0; i < bytes.length; i += 8192) {
@@ -441,13 +441,13 @@ function uploadImage(file, kind, index) {
       body: JSON.stringify({ message: 'Upload image via admin panel', content: btoa(bin), branch: BRANCH })
     });
   }).then(function (r) {
-    if (!r.ok) throw new Error('Upload fail (status ' + r.status + ')');
+    if (!r.ok) throw new Error('Upload failed (status ' + r.status + ')');
     var url = '/images/' + name;
     if (kind === 'profile') DATA.profile.profileImageUrl = url;
     else DATA.projects[Number(index)].screenshotUrl = url;
     renderAll();
-    toast('Photo upload ho gayi. Ab Save & Publish dabao.');
-  }).catch(function (e) { toast(e.message || 'Upload fail', true); });
+    toast('Photo uploaded. Now press Save & Publish.');
+  }).catch(function (e) { toast(e.message || 'Upload failed', true); });
 }
 
 document.getElementById('previewBtn').addEventListener('click', function () {
@@ -455,7 +455,7 @@ document.getElementById('previewBtn').addEventListener('click', function () {
 });
 document.getElementById('loginBtn').addEventListener('click', function () {
   var t = document.getElementById('tokenInput').value.trim();
-  if (!t) { toast('Pehle token paste karo', true); return; }
+  if (!t) { toast('Paste your token first', true); return; }
   sessionStorage.setItem('ghAdminToken', t);
   load();
 });
