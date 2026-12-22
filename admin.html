@@ -225,10 +225,28 @@
 <script>
   var DATA = null;
 
-  // ---- loader ----
-  fetch('/api/data').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+  // ---- loader (admin token required) ----
+  function adminToken(force) {
+    var t = force ? '' : (sessionStorage.getItem('adminToken') || '');
+    if (!t) {
+      t = window.prompt('Admin token daalo (server par ADMIN_TOKEN me set kiya hua):') || '';
+      if (t) sessionStorage.setItem('adminToken', t);
+    }
+    return t;
+  }
+  function authFetch(url, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers || {}, { 'Authorization': 'Bearer ' + adminToken(false) });
+    return fetch(url, opts).then(function (r) {
+      if (r.status !== 401) return r;
+      sessionStorage.removeItem('adminToken');
+      opts.headers['Authorization'] = 'Bearer ' + adminToken(true);
+      return fetch(url, opts);
+    });
+  }
+  authFetch('/api/data').then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { DATA = d; boot(); })
-    .catch(function () { document.body.innerHTML = '<div class="wrap"><div class="card">Cannot reach /api/data. Is the Node server (server.js) running on port 8123?</div></div>'; });
+    .catch(function () { document.body.innerHTML = '<div class="wrap"><div class="card">Cannot reach /api/data. Is the Node server (server.js) running on port 8123 with ADMIN_TOKEN set?</div></div>'; });
 
   function boot() {
     document.getElementById('loader').style.display = 'none';
@@ -412,7 +430,7 @@
   function save() {
     var btn = document.getElementById('saveBtn');
     btn.disabled = true; btn.textContent = 'Saving...';
-    fetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(DATA) })
+    authFetch('/api/data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(DATA) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         toast(j.ok ? 'Saved at ' + new Date(j.saved).toLocaleTimeString() : 'Error: ' + (j.error || 'unknown'), !j.ok);

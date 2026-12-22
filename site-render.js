@@ -2,6 +2,28 @@
   var D = window.__DATA;
   if (!D) return;
 
+  // Escape every string in the data before it reaches innerHTML, and drop
+  // unsafe URL schemes, so edited data can never inject markup or scripts.
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function sanitize(value, key) {
+    if (typeof value === 'string') {
+      if ((key === 'url' || key === 'iconUrl') && value &&
+          !/^(https?:|mailto:|#|\/)/i.test(value.trim())) return '#';
+      return escHtml(value);
+    }
+    if (Array.isArray(value)) return value.map(function (v) { return sanitize(v, key); });
+    if (value && typeof value === 'object') {
+      var out = {};
+      Object.keys(value).forEach(function (k) { out[k] = sanitize(value[k], k); });
+      return out;
+    }
+    return value;
+  }
+  D = sanitize(D, '');
+
   function setText(id, val) {
     var el = document.getElementById(id);
     if (el && val !== undefined && val !== null && val !== '') el.innerHTML = val;

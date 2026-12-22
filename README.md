@@ -117,3 +117,16 @@ git push -u origin main
 3. Set **Framework preset** to `Vite`, **Build command** to `npm run build`, and **Build output directory** to `dist`.
 4. Click **Save and Deploy**. `public/_redirects` is already included so `/projects/:slug` deep links work properly.
 5. **Custom Domain:** Open your Pages project → **Custom domains → Set up a custom domain**.
+
+## Admin panel (local only)
+
+`server.js` + `admin.html` are a local editing tool for `data.json`. The server
+binds to `127.0.0.1` by default and the admin API stays disabled until you set
+an admin token:
+
+```bash
+ADMIN_TOKEN='choose-a-long-random-token' node server.js
+# then open http://127.0.0.1:8123/admin.html and enter the same token
+```
+
+Never commit the token, and do not host `server.js` publicly.
