@@ -307,5 +307,12 @@
       "description": "Combining software engineering, UI/UX sensitivity, and entrepreneurial thinking to build thoughtful products that solve meaningful problems.",
       "focusTag": "Product Vision"
     }
+  ],
+  "notes": [
+    {
+      "title": "Meri pehli note",
+      "date": "2026-12-22",
+      "body": "Yahan main apni learning aur project updates likhunga. Ye note admin panel se edit ya delete ho sakti hai."
+    }
   ]
 }

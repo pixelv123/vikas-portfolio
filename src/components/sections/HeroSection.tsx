@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, GraduationCap, MapPin, Sparkles, User } from 'lucide-react';
+import { ArrowRight, Download, GraduationCap, MapPin, Sparkles, User } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { useRouter } from '../../context/RouterContext';
 
@@ -149,6 +149,18 @@ export function HeroSection() {
               >
                 <span>Let&apos;s Connect</span>
               </motion.button>
+
+              <motion.a
+                href="/resume.pdf"
+                download
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                className="liquid-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-zinc-900 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-white dark:focus-visible:outline-white"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>Resume</span>
+              </motion.a>
             </motion.div>
           </motion.div>
 

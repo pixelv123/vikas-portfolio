@@ -3,6 +3,7 @@ import { AboutSection } from '../components/sections/AboutSection';
 import { ContactSection } from '../components/sections/ContactSection';
 import { HeroSection } from '../components/sections/HeroSection';
 import { JourneySection } from '../components/sections/JourneySection';
+import { NotesSection } from '../components/sections/NotesSection';
 import { ProjectsSection } from '../components/sections/ProjectsSection';
 import { SkillsSection } from '../components/sections/SkillsSection';
 import { WhatIBuildSection } from '../components/sections/WhatIBuildSection';
@@ -21,6 +22,7 @@ export function HomePage() {
       <ProjectsSection />
       <WhatIBuildSection />
       <JourneySection />
+      <NotesSection />
       <ContactSection />
     </motion.div>
   );

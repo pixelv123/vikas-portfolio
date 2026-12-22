@@ -76,10 +76,12 @@
     <section class="pane" data-pane="skills"></section>
     <section class="pane" data-pane="journey"></section>
     <section class="pane" data-pane="social"></section>
+    <section class="pane" data-pane="notes"></section>
   </div>
 </div>
 
 <div id="saveBar">
+  <button class="btn btn-ghost" id="previewBtn">Site Dekho</button>
   <button class="btn btn-ghost" id="reloadBtn">Dobara Load</button>
   <button class="btn btn-save" id="saveBtn">Save &amp; Publish</button>
 </div>
@@ -146,7 +148,7 @@ function load() {
   });
 }
 
-var TABS = [['profile', 'Profile'], ['projects', 'Projects'], ['skills', 'Skills'], ['journey', 'Journey'], ['social', 'Social Links']];
+var TABS = [['profile', 'Profile'], ['projects', 'Projects'], ['skills', 'Skills'], ['journey', 'Journey'], ['social', 'Social Links'], ['notes', 'Notes']];
 function buildTabs() {
   var nav = document.getElementById('tabs');
   nav.innerHTML = TABS.map(function (t, i) {
@@ -204,6 +206,7 @@ function renderProfile() {
     field('Department', 'profile.department', p.department) +
     field('Profile Photo URL', 'profile.profileImageUrl', p.profileImageUrl) +
     '</div>' +
+    '<div class="field"><label>Profile Photo Upload (phone se)</label><input type="file" accept="image/*" data-upload="profile"></div>' +
     field('Interests', 'profile.interests', p.interests, 'comma') +
     field('About Paragraphs', 'profile.aboutParagraphs', p.aboutParagraphs, 'lines') +
     '</div>';
@@ -229,6 +232,7 @@ function renderProjects() {
       field('Tech Stack', b + 'exploredStack', p.exploredStack, 'comma') +
       '<div class="row">' +
       field('Screenshot URL', b + 'screenshotUrl', p.screenshotUrl) +
+      '<div class="field"><label>Screenshot Upload (phone se)</label><input type="file" accept="image/*" data-upload="project" data-i="' + i + '"></div>' +
       field('GitHub URL', b + 'githubUrl', p.githubUrl) +
       field('Live URL', b + 'liveUrl', p.liveUrl) +
       field('APK URL', b + 'apkUrl', p.apkUrl) +
@@ -297,8 +301,27 @@ function renderSocial() {
   document.querySelector('[data-pane="social"]').innerHTML = html;
 }
 
+function renderNotes() {
+  if (!DATA.notes) DATA.notes = [];
+  var html = '<div class="card"><h2>Notes</h2><p>Site ke Notes section me dikhengi.</p>';
+  DATA.notes.forEach(function (n, i) {
+    var b = 'notes.' + i + '.';
+    html += '<div class="item"><div class="item-head"><b>' + esc(n.title || ('Note ' + (i + 1))) + '</b>' +
+      '<button class="btn-del" data-del="notes" data-i="' + i + '">Hatao</button></div>' +
+      '<div class="row">' + field('Title', b + 'title', n.title) + field('Date (YYYY-MM-DD)', b + 'date', n.date) + '</div>' +
+      field('Note', b + 'body', n.body, 'textarea') + '</div>';
+  });
+  html += '<button class="btn btn-add" data-add="notes">+ Nayi Note</button></div>';
+  document.querySelector('[data-pane="notes"]').innerHTML = html;
+}
+
 function renderAll() {
-  renderProfile(); renderProjects(); renderSkills(); renderJourney(); renderSocial();
+  renderProfile(); renderProjects(); renderSkills(); renderJourney(); renderSocial(); renderNotes();
+  document.querySelectorAll('[data-upload]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      if (inp.files && inp.files[0]) uploadImage(inp.files[0], inp.getAttribute('data-upload'), inp.getAttribute('data-i'));
+    });
+  });
   document.querySelectorAll('[data-add]').forEach(function (btn) {
     btn.addEventListener('click', function () { addItem(btn.getAttribute('data-add')); });
   });
@@ -322,6 +345,10 @@ function addItem(key) {
   });
   if (key === 'skillCategories') DATA.skillCategories.push({ id: 'cat-' + Date.now(), title: 'Nayi Category', subtitle: '', items: [] });
   if (key === 'whatIBuild') DATA.whatIBuild.push({ id: 'build-' + Date.now(), title: 'Naya Card', description: '', tags: [] });
+  if (key === 'notes') {
+    if (!DATA.notes) DATA.notes = [];
+    DATA.notes.push({ title: 'Nayi note', date: new Date().toISOString().slice(0, 10), body: '' });
+  }
   if (key === 'journeyMilestones') DATA.journeyMilestones.push({
     step: String(DATA.journeyMilestones.length + 1).padStart(2, '0'), title: '', description: '', focusTag: ''
   });
@@ -396,6 +423,36 @@ function save() {
   });
 }
 
+function uploadImage(file, kind, index) {
+  if (file.size > 2 * 1024 * 1024) { toast('Photo 2MB se chhoti rakho', true); return; }
+  collect();
+  var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  var name = (kind === 'profile' ? 'profile' : 'project') + '-' + Date.now() + '.' + ext;
+  var path = 'public/images/' + name;
+  toast('Photo upload ho rahi hai...');
+  file.arrayBuffer().then(function (buf) {
+    var bytes = new Uint8Array(buf), bin = '';
+    for (var i = 0; i < bytes.length; i += 8192) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    }
+    return ghFetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Upload image via admin panel', content: btoa(bin), branch: BRANCH })
+    });
+  }).then(function (r) {
+    if (!r.ok) throw new Error('Upload fail (status ' + r.status + ')');
+    var url = '/images/' + name;
+    if (kind === 'profile') DATA.profile.profileImageUrl = url;
+    else DATA.projects[Number(index)].screenshotUrl = url;
+    renderAll();
+    toast('Photo upload ho gayi. Ab Save & Publish dabao.');
+  }).catch(function (e) { toast(e.message || 'Upload fail', true); });
+}
+
+document.getElementById('previewBtn').addEventListener('click', function () {
+  window.open('https://vikas.choudhary1.workers.dev/', '_blank');
+});
 document.getElementById('loginBtn').addEventListener('click', function () {
   var t = document.getElementById('tokenInput').value.trim();
   if (!t) { toast('Pehle token paste karo', true); return; }
